@@ -127,10 +127,10 @@ a {
   align-items: center;
   gap: 11px;
   color: var(--green);
-  font-size: 11px;
-  line-height: 1;
+  font-size: 13.5px;
+  line-height: 1.2;
   font-weight: 600;
-  letter-spacing: .18em;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
 
@@ -242,7 +242,7 @@ em {
   align-items: center;
   gap: 15px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: .02em;
   transform: translate(var(--mx), var(--my));
@@ -940,11 +940,11 @@ em {
 }
 
 .partner-name strong {
-  font: 400 19px var(--serif);
+  font: 500 22px var(--serif);
 }
 
 .partner-name span {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--slate);
   margin-top: 7px;
 }
@@ -1057,7 +1057,7 @@ em {
 .faq__answer p {
   color: var(--slate);
   line-height: 1.7;
-  font-size: 13px;
+  font-size: 15px;
   padding: 0 60px 28px 0;
   margin: 0;
 }
@@ -1130,24 +1130,35 @@ em {
   margin-bottom: 25px;
 }
 
-.footer .brand strong {
-  color: var(--white);
+.footer .brand-mark {
+  width: 74px;
 }
 
+.footer .brand strong {
+  color: var(--white);
+  font-size: 25px;
+  line-height: 1.15;
+}
 
+.footer .brand small {
+  color: var(--green-soft);
+  font-size: 11.5px;
+  letter-spacing: .17em;
+  margin-top: 4px;
+}
 
 .footer__brand p,
 .footer__main>div:last-child p {
   color: var(--text-on-dark);
   line-height: 1.6;
-  font-size: 14px;
-  max-width: 280px;
+  font-size: 15px;
+  max-width: 340px;
 }
 
 .registration {
   display: inline-block;
   color: var(--green-soft);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: .12em;
   text-transform: uppercase;
   margin-top: 12px;
@@ -1157,7 +1168,7 @@ em {
   color: var(--text-on-dark-muted);
   text-transform: uppercase;
   letter-spacing: .16em;
-  font-size: 12px;
+  font-size: 12.5px;
   margin: 0 0 25px;
 }
 
@@ -1169,7 +1180,7 @@ em {
   color: var(--text-on-dark-strong);
   padding: 6px 0;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
   transition: .3s;
 }
 
@@ -1186,7 +1197,7 @@ em {
   display: flex;
   justify-content: space-between;
   color: var(--text-on-dark-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* Modal */
@@ -1350,8 +1361,8 @@ em {
 
 .profile-role {
   color: var(--green);
-  font-size: 11px;
-  letter-spacing: .08em;
+  font-size: 14px;
+  letter-spacing: .06em;
 }
 
 .profile-facts {
@@ -1508,6 +1519,45 @@ em {
   display: block;
 }
 
+.service-related {
+  margin-top: 56px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+
+.service-related__links {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.service-related__links button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--blue);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .3s, border-color .3s, transform .3s;
+}
+
+.service-related__links button:hover {
+  background: var(--white);
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+.service-related__links button.service-related__all {
+  background: var(--ice);
+}
+
 .industries-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1599,13 +1649,14 @@ em {
   align-items: center;
   border-top: 1px solid var(--line);
   padding: 18px 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .contact-info>a>i,
 .contact-info>.address>i {
   width: 38px;
   height: 38px;
+  flex: none;
   border: 1px solid var(--line);
   border-radius: 50%;
   display: grid;
@@ -1616,7 +1667,7 @@ em {
 .contact-info small {
   display: block;
   color: var(--slate);
-  font-size: 9px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: .12em;
   margin-bottom: 4px;
@@ -1625,6 +1676,8 @@ em {
 .map-placeholder {
   height: 180px;
   margin-top: 25px;
+  padding: 20px;
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--ice);
   position: relative;
@@ -1633,8 +1686,16 @@ em {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  color: var(--slate);
-  font-size: 11px;
+  text-align: center;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color .3s, transform .3s;
+}
+
+.map-placeholder:hover {
+  border-color: var(--green);
+  transform: translateY(-2px);
 }
 
 .map-grid {
@@ -1654,8 +1715,11 @@ em {
 }
 
 .map-placeholder small {
-  font-size: 8px;
+  font-size: 12px;
+  color: var(--slate);
+  font-weight: 400;
   margin-top: 6px;
+  max-width: 90%;
 }
 
 .contact-form {
@@ -2410,11 +2474,19 @@ em {
   }
 
   .brand strong {
-    font-size: 13px
+    font-size: 16px
   }
 
   .brand small {
-    font-size: 7px
+    font-size: 9px
+  }
+
+  .footer .brand strong {
+    font-size: 19px
+  }
+
+  .footer .brand small {
+    font-size: 9.5px
   }
 
   .brand-mark {
@@ -2816,7 +2888,7 @@ h3 {
 }
 
 .utility-bar {
-  height: 31px;
+  height: 38px;
   background: var(--deep);
   color: var(--white);
 }
@@ -2828,12 +2900,12 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 22px;
-  font-size: 9px;
+  gap: 24px;
+  font-size: 12.5px;
   letter-spacing: .02em;
 }
 
-.utility-bar__inner>span {
+.utility-bar__inner>span:first-child {
   margin-right: auto;
   color: var(--green-soft);
   text-transform: uppercase;
@@ -2857,18 +2929,15 @@ h3 {
   color: var(--white);
 }
 
-.utility-bar__inner button {
-  border: 0;
+.utility-bar__inner .utility-lang {
   border-left: 1px solid rgb(from var(--white) r g b / .15);
   padding-left: 20px;
-  background: none;
   color: var(--text-on-dark-strong);
-  cursor: pointer;
 }
 
 .main-header {
   width: min(1360px, calc(100% - 56px));
-  height: 65px;
+  height: 70px;
   margin: auto;
   display: flex;
   align-items: center;
@@ -2888,13 +2957,17 @@ h3 {
 .brand strong {
   color: var(--blue);
   font-family: var(--serif);
-  font-size: 17px;
+  font-size: 22px;
+  line-height: 1.15;
 }
 
 .brand small {
   color: var(--green);
   opacity: 1;
   font-weight: 600;
+  font-size: 11px;
+  letter-spacing: .17em;
+  margin-top: 3px;
 }
 
 .main-header .header-cta {
@@ -2903,7 +2976,7 @@ h3 {
 }
 
 .desktop-nav {
-  height: 38px;
+  height: 40px;
   padding: 0 max(28px, calc((100vw - 1360px)/2));
   display: flex;
   justify-content: flex-start;
@@ -2922,7 +2995,7 @@ h3 {
   opacity: 1;
   padding: 0 15px;
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -2941,12 +3014,12 @@ h3 {
   z-index: 10;
   top: calc(100% + 1px);
   left: 0;
-  width: 720px;
+  width: 780px;
   padding: 26px;
   display: grid;
-  grid-template-columns: 1fr 190px;
+  grid-template-columns: 1fr 210px;
   gap: 24px;
-  background: rgb(from var(--white) r g b / .92);
+  background: rgb(from var(--white) r g b / .96);
   backdrop-filter: blur(20px);
   border: 1px solid var(--line);
   border-top: 2px solid var(--green);
@@ -2966,7 +3039,7 @@ h3 {
   display: block;
   color: var(--green);
   margin: 0 8px 10px;
-  font-size: 9px;
+  font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .14em;
@@ -2987,7 +3060,7 @@ h3 {
   display: block;
   padding: 0 8px 7px;
   color: var(--slate);
-  font-size: 8px;
+  font-size: 10.5px;
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: .14em;
@@ -3038,14 +3111,14 @@ h3 {
 
 .mega-menu__group>button strong {
   color: var(--blue);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .mega-menu__group>button small {
   color: var(--slate);
   margin-top: 4px;
-  font-size: 8px;
-  line-height: 1.4;
+  font-size: 11.5px;
+  line-height: 1.45;
 }
 
 .mega-menu__group>button:after {
@@ -3109,14 +3182,15 @@ h3 {
 
 .mega-menu aside>span {
   color: var(--green);
-  font-size: 9px;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .12em;
 }
 
 .mega-menu aside p {
   color: var(--slate);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   margin: 16px 0 25px;
 }
@@ -3129,7 +3203,7 @@ h3 {
   align-items: center;
   color: var(--blue);
   background: none;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -3190,9 +3264,9 @@ h3 {
 }
 
 .hero__intro {
-  max-width: 540px;
+  max-width: 560px;
   color: var(--slate);
-  font-size: 16px;
+  font-size: 17.5px;
   line-height: 1.75;
 }
 
@@ -3298,11 +3372,11 @@ h3 {
   z-index: 3;
   left: -12px;
   bottom: 22px;
-  width: 280px;
-  padding: 20px 23px;
+  width: 295px;
+  padding: 22px 24px;
   border: 1px solid rgb(from var(--white) r g b / .75);
   border-radius: 16px;
-  background: rgb(from var(--white) r g b / .78);
+  background: rgb(from var(--white) r g b / .86);
   backdrop-filter: blur(18px);
   box-shadow: 0 20px 50px rgb(from var(--deep) r g b / .16);
   animation: cardFloat 6s ease-in-out infinite;
@@ -3316,15 +3390,16 @@ h3 {
 
 .hero-partner-card span {
   color: var(--green);
-  font-size: 8px;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .14em;
 }
 
 .hero-partner-card strong {
   color: var(--blue);
-  font: 400 18px var(--serif);
-  margin: 7px 0 5px;
+  font: 500 22px var(--serif);
+  margin: 8px 0 0;
 }
 
 .hero-partner-card small {
@@ -3535,7 +3610,7 @@ h3 {
   align-items: center;
   gap: 8px;
   color: var(--blue);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -4158,8 +4233,8 @@ h3 {
 
   .mobile-nav-item section button {
     width: 100%;
-    min-height: 42px;
-    padding-left: 35px;
+    min-height: 44px;
+    padding: 0 16px 0 35px;
     border: 0;
     display: flex;
     justify-content: space-between;
@@ -4167,13 +4242,14 @@ h3 {
     color: var(--slate);
     background: var(--mint);
     border-bottom: 1px solid var(--white);
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .mobile-menu__contact {
     color: var(--slate);
     padding-top: 30px;
     margin-top: 25px;
+    font-size: 14px;
   }
 
   .hero {
@@ -5052,15 +5128,15 @@ h3 {
 
   .header,
   .header--scrolled {
-    height: 136px;
+    height: 148px;
   }
 
   .utility-bar {
-    height: 32px;
+    height: 38px;
   }
 
   .main-header {
-    height: 64px;
+    height: 70px;
   }
 
   .desktop-nav {
@@ -5068,11 +5144,11 @@ h3 {
   }
 
   .hero {
-    padding-top: 136px;
+    padding-top: 148px;
   }
 
   .page-hero {
-    padding-top: 136px;
+    padding-top: 148px;
   }
 }
 

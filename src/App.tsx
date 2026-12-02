@@ -1,4 +1,11 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
+import {
+  NavCategory,
+  ServiceSlug,
+  navMenuContent,
+  practiceAreas,
+  serviceCatalog,
+} from "./data/services";
 
 type Route =
   | "home"
@@ -10,67 +17,39 @@ type Route =
   | "privacy"
   | "terms"
   | "disclaimer"
-
   | "404"
   | "500"
   | "maintenance";
 
 const routes: Route[] = ["home", "about", "services", "service", "industries", "contact", "privacy", "terms", "disclaimer", "404", "500", "maintenance"];
-const routeFromHash = (): Route => {
-  const hash = window.location.hash.replace(/^#\/?/, "") as Route;
-  return routes.includes(hash) ? hash : "home";
+const parseHash = (): { route: Route; serviceSlug: ServiceSlug } => {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  if (raw.startsWith("service/")) {
+    const slug = raw.slice("service/".length) as ServiceSlug;
+    return {
+      route: "service",
+      serviceSlug: slug in serviceCatalog ? slug : "virtual-cfo",
+    };
+  }
+  if (raw === "service") {
+    return { route: "service", serviceSlug: "virtual-cfo" };
+  }
+  return {
+    route: routes.includes(raw as Route) ? (raw as Route) : "home",
+    serviceSlug: "virtual-cfo",
+  };
 };
 
 const contact = {
   phone: "+91 9403285122",
+  tel: "tel:+919403285122",
   email: "caombondre@bondreneveassociates.com",
-  address: "Pune, Maharashtra, India",
+  address: "12/Yash Plaza II, RH/200, Sambhajinagar, Chinchwad, Pune - 411019",
+  mapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=12%2FYash+Plaza+II%2C+RH%2F200%2C+Sambhajinagar%2C+Chinchwad%2C+Pune+-+411019",
 };
 
-const practiceAreas = [
-  {
-    number: "01",
-    title: "Virtual CFO Services",
-    text: "Financial oversight, reporting and decision support structured around business requirements.",
-    className: "service-card service-card--wide",
-  },
-  {
-    number: "02",
-    title: "Business Advisory & Consulting",
-    text: "Financial and commercial guidance relating to decisions across the business lifecycle.",
-    className: "service-card",
-  },
-  {
-    number: "03",
-    title: "Business Process Automation",
-    text: "Process review and technology-led workflow improvement for finance and compliance functions.",
-    className: "service-card service-card--green",
-  },
-  {
-    number: "04",
-    title: "Compliance Services",
-    text: "Coordinated support for recurring accounting, tax and regulatory compliance requirements.",
-    className: "service-card service-card--lines",
-  },
-  {
-    number: "05",
-    title: "Startup Advisory & Support",
-    text: "Entity setup, financial structuring and compliance guidance for early-stage businesses.",
-    className: "service-card",
-  },
-  {
-    number: "06",
-    title: "Statutory & Tax Audits",
-    text: "Statutory and tax audit engagements conducted in accordance with applicable professional requirements.",
-    className: "service-card",
-  },
-  {
-    number: "07",
-    title: "GST Notices, Orders & Representation",
-    text: "Professional assistance with GST notices, proceedings, orders and representation.",
-    className: "service-card service-card--wide",
-  },
-];
+type NavigateFn = (route: Route, serviceSlug?: ServiceSlug, prefillService?: string) => void;
 
 const industries = [
   ["Startups", "Structuring, compliance and financial reporting through the early business lifecycle."],
@@ -129,7 +108,15 @@ function SectionTitle({ eyebrow, title, text, light = false }: { eyebrow: string
   </div>;
 }
 
-function Header({ route, navigate }: { route: Route; navigate: (route: Route) => void }) {
+function Header({
+  route,
+  serviceSlug,
+  navigate,
+}: {
+  route: Route;
+  serviceSlug: ServiceSlug;
+  navigate: NavigateFn;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -147,21 +134,39 @@ function Header({ route, navigate }: { route: Route; navigate: (route: Route) =>
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const go = (r: Route) => { setMenuOpen(false); navigate(r); };
-  const links: [string, Route][] = [["Home", "home"], ["Audit", "service"], ["Taxes", "service"], ["Business Setup", "services"], ["Registrations", "services"], ["Compliance", "services"], ["Advisory", "service"], ["About", "about"], ["Contact", "contact"]];
-  const menuContent: Record<string, [string, string, string][]> = {
-    Audit: [["Statutory Audit", "Independent financial statement audit", "Assurance"], ["Tax Audit", "Reporting under applicable tax law", "Assurance"], ["Audit Readiness", "Records and documentation review", "Support"], ["Audit Coordination", "Engagement information support", "Support"]],
-    Taxes: [["GST Notices", "Review and professional response", "GST matters"], ["GST Orders", "Order analysis and next steps", "GST matters"], ["Tax Representation", "Assistance before applicable authorities", "Representation"], ["Tax Compliance", "Periodic filings and reconciliations", "Representation"]],
-    "Business Setup": [["Startup Advisory", "Setup and financial guidance", "Planning"], ["Entity Selection", "Entity structuring information", "Planning"], ["Company Formation", "Incorporation process support", "Formation"], ["Initial Compliance", "Registration and filing support", "Formation"]],
-    Registrations: [["Company Registration", "MCA incorporation support", "Business"], ["LLP Registration", "Formation and documentation support", "Business"], ["GST Registration", "Application and documentation", "Tax"], ["Professional Tax", "Applicable state registrations", "Tax"]],
-    Compliance: [["Compliance Services", "Recurring compliance support", "Ongoing"], ["ROC / MCA", "Periodic corporate filings", "Ongoing"], ["Accounting", "Books and financial reporting", "Finance"], ["Process Automation", "Finance workflow improvement", "Finance"]],
-    Advisory: [["Virtual CFO", "Financial oversight and reporting", "Financial"], ["Business Advisory", "Financial and decision support", "Financial"], ["Process Automation", "Finance workflow improvement", "Operations"]],
+  const go = (r: Route, slug?: ServiceSlug) => {
+    setMenuOpen(false);
+    setMobileOpen(null);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    navigate(r, slug);
   };
-  const activeLabel = route === "service" ? "Taxes" : route === "services" ? "Business Setup" : route === "about" ? "About" : route === "contact" ? "Contact" : route === "home" ? "Home" : "";
+  const links: Array<{ label: string; route: Route; slug?: ServiceSlug; category?: NavCategory }> = [
+    { label: "Home", route: "home" },
+    { label: "Audit", route: "service", slug: "statutory-tax-audits", category: "Audit" },
+    { label: "Taxes", route: "service", slug: "gst-representation", category: "Taxes" },
+    { label: "Business Setup", route: "service", slug: "startup-advisory", category: "Business Setup" },
+    { label: "Registrations", route: "service", slug: "company-registration", category: "Registrations" },
+    { label: "Compliance", route: "service", slug: "compliance-services", category: "Compliance" },
+    { label: "Advisory", route: "service", slug: "virtual-cfo", category: "Advisory" },
+    { label: "About", route: "about" },
+    { label: "Contact", route: "contact" },
+  ];
+  const activeLabel =
+    route === "service"
+      ? serviceCatalog[serviceSlug].category
+      : route === "about"
+        ? "About"
+        : route === "contact"
+          ? "Contact"
+          : route === "home"
+            ? "Home"
+            : "";
   return <>
     <header className={`header ${scrolled ? "header--scrolled" : ""} ${hidden && !menuOpen ? "header--hidden" : ""}`}>
       <span className="progress" style={{ transform: `scaleX(${progress / 100})` }} />
-      <div className="utility-bar"><div className="utility-bar__inner"><span>Business Enquiries</span><a href={`tel:${contact.phone}`}><Icon name="phone" size={12} />Phone: {contact.phone}</a><a href={`mailto:${contact.email}`}><Icon name="mail" size={12} />Email: {contact.email}</a><button>English · IN</button></div></div>
+      <div className="utility-bar"><div className="utility-bar__inner"><span>Business Enquiries</span><a href={contact.tel}><Icon name="phone" size={14} />Phone: {contact.phone}</a><a href={`mailto:${contact.email}`}><Icon name="mail" size={14} />Email: {contact.email}</a><span className="utility-lang">English · IN</span></div></div>
       <div className="main-header">
         <button className="brand" onClick={() => go("home")} aria-label="Go to home">
           <img src="/images/logo.png" alt="CA Logo" className="brand-mark" /><span><strong>Bondre Neve & Associates</strong><small>Chartered Accountants</small></span>
@@ -170,34 +175,48 @@ function Header({ route, navigate }: { route: Route; navigate: (route: Route) =>
         <button className="menu-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? "close" : "menu"} /></button>
       </div>
       <nav className="desktop-nav" aria-label="Primary navigation">
-        {links.map(([label, r]) => <div className="nav-item" key={label}>
-          <button className={activeLabel === label ? "active" : ""} onClick={() => go(r)}>{label}</button>
-          {menuContent[label] && <div className="mega-menu"><div>
-            <span className="mega-menu__label">{label} services</span>
-            <div className="mega-menu__groups">
-              {[...new Set(menuContent[label].map(([, , group]) => group))].map(group => <section className="mega-menu__group" key={group}>
-                <b>{group}</b>
-                {menuContent[label].filter(([, , itemGroup]) => itemGroup === group).map(([name, description]) => <button key={name} onClick={() => go(r)}><i><Icon name="arrow" size={14} /></i><span><strong>{name}</strong><small>{description}</small></span></button>)}
-              </section>)}
-            </div>
-          </div><aside><span>Area information</span><p>View the stated scope and process for this area of practice.</p><button onClick={() => go("services")}>View all services <Icon name="arrow" size={15} /></button></aside></div>}
-        </div>)}
+        {links.map((item) => {
+          const items = item.category ? navMenuContent[item.category] : undefined;
+          return <div className="nav-item" key={item.label}>
+            <button className={activeLabel === item.label ? "active" : ""} onClick={() => go(item.route, item.slug)}>{item.label}</button>
+            {items && <div className="mega-menu"><div>
+              <span className="mega-menu__label">{item.label} services</span>
+              <div className="mega-menu__groups">
+                {[...new Set(items.map((x) => x.group))].map(group => <section className="mega-menu__group" key={group}>
+                  <b>{group}</b>
+                  {items.filter((x) => x.group === group).map((sub) => <button key={sub.name} onClick={() => go("service", sub.slug)}><i><Icon name="arrow" size={14} /></i><span><strong>{sub.name}</strong><small>{sub.description}</small></span></button>)}
+                </section>)}
+              </div>
+            </div><aside><span>Area information</span><p>View the stated scope and process for this area of practice.</p><button onClick={() => go("services")}>View all services <Icon name="arrow" size={15} /></button></aside></div>}
+          </div>;
+        })}
       </nav>
     </header>
     <div className={`mobile-menu ${menuOpen ? "mobile-menu--open" : ""}`} aria-hidden={!menuOpen}>
       <div className="mobile-menu__inner">
         <span className="eyebrow"><i />Navigation</span>
-        {links.map(([label, r], i) => <div className={`mobile-nav-item ${mobileOpen === label ? "mobile-nav-item--open" : ""}`} style={{ "--i": i } as React.CSSProperties} key={label}>
-          <button onClick={() => menuContent[label] ? setMobileOpen(mobileOpen === label ? null : label) : go(r)}><span>{String(i + 1).padStart(2, "0")}</span>{label}{menuContent[label] && <b>+</b>}</button>
-          {menuContent[label] && <div><section>{menuContent[label].map(([name]) => <button key={name} onClick={() => go(r)}>{name}<Icon name="arrow" size={14} /></button>)}</section></div>}
-        </div>)}
-        <div className="mobile-menu__contact"><span>{contact.phone}</span><span>{contact.email}</span></div>
+        {links.map((item, i) => {
+          const items = item.category ? navMenuContent[item.category] : undefined;
+          return <div className={`mobile-nav-item ${mobileOpen === item.label ? "mobile-nav-item--open" : ""}`} style={{ "--i": i } as React.CSSProperties} key={item.label}>
+            <button onClick={() => items ? setMobileOpen(mobileOpen === item.label ? null : item.label) : go(item.route, item.slug)}><span>{String(i + 1).padStart(2, "0")}</span>{item.label}{items && <b>+</b>}</button>
+            {items && <div><section>{items.map((sub) => <button key={sub.name} onClick={() => go("service", sub.slug)}>{sub.name}<Icon name="arrow" size={14} /></button>)}</section></div>}
+          </div>;
+        })}
+        <div className="mobile-menu__contact"><a href={contact.tel}>{contact.phone}</a><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
       </div>
     </div>
   </>;
 }
 
-function Footer({ navigate }: { navigate: (r: Route) => void }) {
+function Footer({ navigate }: { navigate: NavigateFn }) {
+  const footerServices: Array<[string, ServiceSlug]> = [
+    ["Virtual CFO Services", "virtual-cfo"],
+    ["Business Advisory", "business-advisory"],
+    ["Process Automation", "process-automation"],
+    ["Compliance Services", "compliance-services"],
+    ["Statutory & Tax Audits", "statutory-tax-audits"],
+    ["GST Representation", "gst-representation"],
+  ];
   return <footer className="footer">
     <div className="footer__main">
       <div className="footer__brand">
@@ -206,8 +225,8 @@ function Footer({ navigate }: { navigate: (r: Route) => void }) {
         <span className="registration">Firm Registration No. 165775W</span>
       </div>
       <div><h4>Quick links</h4>{[["About", "about"], ["Areas of Practice", "services"], ["Industries", "industries"], ["Contact", "contact"]].map(([l, r]) => <button key={l} onClick={() => navigate(r as Route)}>{l}</button>)}</div>
-      <div><h4>Services</h4>{["Virtual CFO Services", "Business Advisory", "Process Automation", "Compliance Services", "Statutory & Tax Audits", "GST Representation"].map(l => <button key={l} onClick={() => navigate("service")}>{l}</button>)}</div>
-      <div><h4>Contact</h4><a href={`tel:${contact.phone}`}>{contact.phone}</a><a href={`mailto:${contact.email}`}>{contact.email}</a><p>{contact.address}</p><a href="#/contact">View map & directions →</a><div className="social-links"><a href="https://in.linkedin.com/in/om-bondre-5575b3281" target="_blank" rel="noreferrer" aria-label="Open CA Om Anil Bondre on LinkedIn">in</a><a href={`mailto:${contact.email}`} aria-label="Compose an email to CA Om Anil Bondre"><Icon name="mail" size={14} /></a></div></div>
+      <div><h4>Services</h4>{footerServices.map(([l, slug]) => <button key={l} onClick={() => navigate("service", slug)}>{l}</button>)}</div>
+      <div><h4>Contact</h4><a href={contact.tel}>{contact.phone}</a><a href={`mailto:${contact.email}`}>{contact.email}</a><p>{contact.address}</p><a href="#/contact" onClick={(e) => { e.preventDefault(); navigate("contact"); }}>View map & directions →</a><div className="social-links"><a href="https://in.linkedin.com/in/om-bondre-5575b3281" target="_blank" rel="noreferrer" aria-label="Open CA Om Anil Bondre on LinkedIn">in</a><a href={`mailto:${contact.email}`} aria-label="Compose an email to CA Om Anil Bondre"><Icon name="mail" size={14} /></a></div></div>
     </div>
 
     <div className="footer__bottom"><span>© {new Date().getFullYear()} Bondre Neve & Associates. All rights reserved.</span><span><button onClick={() => navigate("privacy")}>Privacy</button> · <button onClick={() => navigate("terms")}>Terms</button> · <button onClick={() => navigate("disclaimer")}>Disclaimer</button></span><span>This website is for general information and does not constitute solicitation or advertisement.</span></div>
@@ -241,9 +260,9 @@ function ServiceIcon({ number }: { number: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[number]}</svg>;
 }
 
-function ServiceCard({ area, navigate }: { area: typeof practiceAreas[number]; navigate: (r: Route) => void }) {
+function ServiceCard({ area, navigate }: { area: typeof practiceAreas[number]; navigate: NavigateFn }) {
   const ref = useRef<HTMLButtonElement>(null);
-  return <button ref={ref} className={area.className} onClick={() => navigate("service")} onMouseMove={(e) => {
+  return <button ref={ref} className={area.className} onClick={() => navigate("service", area.slug)} onMouseMove={(e) => {
     const r = ref.current?.getBoundingClientRect(); if (!r || !ref.current) return;
     ref.current.style.setProperty("--x", `${e.clientX - r.left}px`); ref.current.style.setProperty("--y", `${e.clientY - r.top}px`);
   }}>
@@ -290,8 +309,16 @@ function ApproachSection() {
   </section>;
 }
 
-function Home({ navigate }: { navigate: (r: Route) => void }) {
+function Home({ navigate }: { navigate: NavigateFn }) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const quickAccessItems: Array<[string, string, ServiceSlug]> = [
+    ["Virtual CFO", "CFO", "virtual-cfo"],
+    ["Business Advisory", "BA", "business-advisory"],
+    ["Process Automation", "PA", "process-automation"],
+    ["Compliance", "CO", "compliance-services"],
+    ["Startup Support", "SS", "startup-advisory"],
+    ["Audit", "AU", "statutory-tax-audits"],
+  ];
   return <>
     <section className="hero">
       <div className="hero-glow" /><div className="mesh mesh--one" /><div className="mesh mesh--two" />
@@ -320,14 +347,12 @@ function Home({ navigate }: { navigate: (r: Route) => void }) {
         <div className="hero-visual hero-reveal" style={{ "--d": 5 } as React.CSSProperties}>
           <div className="hero-shape"><i /><i /><i /></div>
           <div className="hero-photo"><img src="/images/ca-om-anil-bondre.jpg" alt="CA Om Anil Bondre, Founder Partner at Bondre Neve & Associates" /></div>
-          <div className="hero-partner-card"><span>Founder Partner</span><strong>CA Om Anil Bondre</strong><small>ICAI Membership No. 646756</small></div>
+          <div className="hero-partner-card"><span>Founder Partner</span><strong>CA Om Anil Bondre</strong></div>
         </div>
       </div>
     </section>
 
-    <section className="quick-access"><div className="container">{[
-      ["Virtual CFO", "CFO"], ["Business Advisory", "BA"], ["Process Automation", "PA"], ["Compliance", "CO"], ["Startup Support", "SS"], ["Audit", "AU"]
-    ].map(([name, icon]) => <button key={name} onClick={() => navigate("service")}><i>{icon}</i><span>{name}</span><Icon name="arrow" size={14} /></button>)}</div></section>
+    <section className="quick-access"><div className="container">{quickAccessItems.map(([name, icon, slug]) => <button key={name} onClick={() => navigate("service", slug)}><i>{icon}</i><span>{name}</span><Icon name="arrow" size={14} /></button>)}</div></section>
 
     <section className="section section--white">
       <div className="container">
@@ -345,7 +370,7 @@ function Home({ navigate }: { navigate: (r: Route) => void }) {
         <div className="partner-copy">
           <SectionTitle eyebrow="The firm" title={<>Bondre Neve<br /><em>& Associates.</em></>} />
           <p className="lead reveal">Bondre Neve & Associates is a Chartered Accountancy firm based in Pune with stated areas of practice in advisory, compliance, audit and GST representation.</p>
-          <div className="partner-name reveal"><strong>CA Om Anil Bondre</strong><span>Founder Partner · ICAI Membership No. 646756</span></div>
+          <div className="partner-name reveal"><strong>CA Om Anil Bondre</strong><span>Founder Partner</span></div>
           <Button variant="secondary" onClick={() => navigate("about")}>Meet the partner</Button>
         </div>
       </div>
@@ -376,12 +401,12 @@ function Home({ navigate }: { navigate: (r: Route) => void }) {
   </>;
 }
 
-function ContactBand({ navigate }: { navigate: (r: Route) => void }) {
+function ContactBand({ navigate }: { navigate: NavigateFn }) {
   return <section className="contact-band"><div className="contact-band__orb" /><div className="container">
     <span className="eyebrow"><i />Contact information</span>
     <h2>Office contact and<br /><em>enquiry details.</em></h2>
     <p>The contact page provides the office telephone number, email address and an optional enquiry form.</p>
-    <div><Button onClick={() => navigate("contact")}>View Contact Details</Button><a href={`tel:${contact.phone}`} className="contact-phone"><Icon name="phone" />{contact.phone}</a></div>
+    <div><Button onClick={() => navigate("contact")}>View Contact Details</Button><a href={contact.tel} className="contact-phone"><Icon name="phone" />{contact.phone}</a></div>
   </div></section>;
 }
 
@@ -389,7 +414,7 @@ function PageHero({ eyebrow, title, text }: { eyebrow: string; title: ReactNode;
   return <section className="page-hero"><div className="ledger-grid" /><div className="container"><span className="eyebrow hero-reveal"><i />{eyebrow}</span><h1 className="hero-word">{title}</h1><p className="hero-reveal">{text}</p></div></section>;
 }
 
-function About({ navigate }: { navigate: (r: Route) => void }) {
+function About({ navigate }: { navigate: NavigateFn }) {
   return <><PageHero eyebrow="About the firm" title={<>Bondre Neve<br /><em>& Associates.</em></>} text="Bondre Neve & Associates is a Pune-based Chartered Accountancy practice with services for businesses, professionals and individuals." />
     <section className="section section--white"><div className="container editorial-grid">
       <SectionTitle eyebrow="Professional approach" title={<>Understanding the <em>engagement context.</em></>} />
@@ -400,29 +425,38 @@ function About({ navigate }: { navigate: (r: Route) => void }) {
     </div></section>
     <section className="section section--white"><div className="container profile-grid">
       <div className="partner-portrait partner-portrait--large"><img src="/images/ca-om-anil-bondre.jpg" alt="CA Om Anil Bondre, Founder Partner" /></div>
-      <div><span className="eyebrow"><i />Founder Partner</span><h2>CA Om Anil Bondre</h2><p className="profile-role">Chartered Accountant · ICAI Membership No. 646756</p><div className="accent-rule" /><p className="lead">Founder Partner at Bondre Neve & Associates, working across business advisory, compliance, audit, GST representation and financial oversight engagements.</p>
+      <div><span className="eyebrow"><i />Founder Partner</span><h2>CA Om Anil Bondre</h2><p className="profile-role">Chartered Accountant</p><div className="accent-rule" /><p className="lead">Founder Partner at Bondre Neve & Associates, working across business advisory, compliance, audit, GST representation and financial oversight engagements.</p>
         <dl className="profile-facts"><div><dt>Designation</dt><dd>Founder Partner</dd></div><div><dt>Areas of practice</dt><dd>Virtual CFO, Business Advisory, Compliance, Audit and GST Representation</dd></div></dl><Button onClick={() => navigate("contact")}>View Contact Details</Button></div>
     </div></section><ContactBand navigate={navigate} /></>;
 }
 
-function Services({ navigate }: { navigate: (r: Route) => void }) {
+function Services({ navigate }: { navigate: NavigateFn }) {
   return <><PageHero eyebrow="Areas of practice" title={<>Services and<br /><em>engagement scopes.</em></>} text="Professional services are provided under defined scopes and subject to engagement acceptance procedures." />
     <section className="section section--white"><div className="container services-list">
-      {practiceAreas.map((a, i) => <button className="service-row reveal" onClick={() => navigate("service")} key={a.title}><span>0{i + 1}</span><div><h2>{a.title}</h2><p>{a.text}</p></div><i><Icon name="arrow" /></i></button>)}
+      {practiceAreas.map((a, i) => <button className="service-row reveal" onClick={() => navigate("service", a.slug)} key={a.title}><span>0{i + 1}</span><div><h2>{a.title}</h2><p>{a.text}</p></div><i><Icon name="arrow" /></i></button>)}
     </div></section><ContactBand navigate={navigate} /></>;
 }
 
-function ServiceDetail({ navigate }: { navigate: (r: Route) => void }) {
-  return <><PageHero eyebrow="Virtual CFO Services" title={<>Virtual CFO<br /><em>service information.</em></>} text="Financial reporting, review and decision-support activities that may form part of an agreed scope." />
+function ServiceDetail({ slug, navigate }: { slug: ServiceSlug; navigate: NavigateFn }) {
+  const data = serviceCatalog[slug];
+  const related = navMenuContent[data.category].filter((item) => item.slug !== slug);
+  return <><PageHero eyebrow={data.eyebrow} title={<>{data.titlePrefix}<br /><em>{data.titleAccent}</em></>} text={data.heroText} />
     <section className="section section--white"><div className="container service-detail">
       <main>
         <SectionTitle eyebrow="Service scope" title="Activities that may form part of the engagement." />
-        <p className="lead">Virtual CFO services may include financial oversight, management information and planning support within a defined engagement scope.</p>
-        <div className="detail-list">{["Management information and reporting", "Cash flow review and planning", "Budgeting and financial analysis", "Finance process review", "Compliance coordination", "Decision-support information"].map((x, i) => <div key={x}><span>0{i + 1}</span>{x}</div>)}</div>
+        <p className="lead">{data.lead}</p>
+        <div className="detail-list">{data.activities.map((x, i) => <div key={x}><span>0{i + 1}</span>{x}</div>)}</div>
         <SectionTitle eyebrow="How we work" title={<>Defined scope. <em>Documented process.</em></>} />
         <p>Every engagement begins with an understanding of the requirement and available records. Scope, deliverables, timelines and information responsibilities are communicated before substantive work begins.</p>
+        {related.length > 0 && <div className="service-related">
+          <span className="eyebrow"><i />More in {data.category}</span>
+          <div className="service-related__links">
+            {related.map((item) => <button key={item.slug} onClick={() => navigate("service", item.slug)}><span>{item.name}</span><Icon name="arrow" size={14} /></button>)}
+            <button className="service-related__all" onClick={() => navigate("services")}><span>View all areas of practice</span><Icon name="arrow" size={14} /></button>
+          </div>
+        </div>}
       </main>
-      <aside><span className="eyebrow"><i />Contact information</span><h3>Office enquiry details</h3><p>The contact page may be used to provide a brief outline of a matter without sensitive information.</p><Button onClick={() => navigate("contact")}>View Contact Details</Button><a href={`tel:${contact.phone}`}><Icon name="phone" />{contact.phone}</a><small>Engagements are subject to professional acceptance procedures.</small></aside>
+      <aside><span className="eyebrow"><i />Contact information</span><h3>Office enquiry details</h3><p>The contact page may be used to provide a brief outline of a matter without sensitive information.</p><Button onClick={() => navigate("contact", undefined, data.enquiryLabel)}>View Contact Details</Button><a href={contact.tel}><Icon name="phone" />{contact.phone}</a><small>Engagements are subject to professional acceptance procedures.</small></aside>
     </div></section></>;
 }
 
@@ -435,9 +469,13 @@ function Field({ label, name, type = "text", required = false, error }: { label:
   return <label className={`field ${error ? "field--error" : ""}`}><input name={name} type={type} required={required} placeholder=" " /><span>{label}{required && " *"}</span>{error && <small>{error}</small>}</label>;
 }
 
-function Contact() {
+function Contact({ navigate, prefillService }: { navigate: NavigateFn; prefillService?: string }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [selectedService, setSelectedService] = useState(prefillService || "");
+  useEffect(() => {
+    if (prefillService) setSelectedService(prefillService);
+  }, [prefillService]);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const form = new FormData(e.currentTarget); const next: Record<string, string> = {};
     if (!form.get("name")) next.name = "Please enter your name";
@@ -465,19 +503,19 @@ function Contact() {
   return <><PageHero eyebrow="Contact" title={<>Office contact<br /><em>information.</em></>} text="The form may be used to submit a brief enquiry. Please do not include sensitive personal or financial information." />
     <section className="section section--white"><div className="container contact-grid">
       <div className="contact-info"><span className="eyebrow"><i />Contact details</span><h2>Our Pune office</h2><p>Office hours: Monday–Friday, 10:00–18:00 IST<br />Meetings by prior appointment.</p>
-        <a href={`tel:${contact.phone}`}><i><Icon name="phone" /></i><span><small>Call</small>{contact.phone}</span></a>
+        <a href={contact.tel}><i><Icon name="phone" /></i><span><small>Call</small>{contact.phone}</span></a>
         <a href={`mailto:${contact.email}`}><i><Icon name="mail" /></i><span><small>Email</small>{contact.email}</span></a>
         <div className="address"><i><Icon name="location" /></i><span><small>Visit</small>{contact.address}</span></div>
-        <div className="map-placeholder"><div className="map-grid" /><span><Icon name="location" />Map preview unavailable</span><small>Use the written address above for directions.</small></div>
+        <a className="map-placeholder" href={contact.mapsUrl} target="_blank" rel="noreferrer"><div className="map-grid" /><span><Icon name="location" />Open in Google Maps</span><small>{contact.address}</small></a>
       </div>
       <form className={`contact-form ${status === "error" ? "form--shake" : ""}`} onSubmit={submit} noValidate>
         {status === "success" ? <div className="form-success"><span><Icon name="check" size={36} /></span><h2>Thank you.</h2><p>Your enquiry has been recorded. The office will respond using the contact details provided.</p><Button variant="ghost" onClick={() => setStatus("idle")}>Send another enquiry</Button></div> : <>
           <div><span className="eyebrow"><i />Enquiry form</span><h2>Enquiry details</h2></div>
           <div className="form-row"><Field label="Name" name="name" required error={errors.name} /><Field label="Phone" name="phone" type="tel" required error={errors.phone} /></div>
           <Field label="Email" name="email" type="email" required error={errors.email} />
-          <label className="select-field"><span>Service or support required</span><select name="service" defaultValue=""><option value="" disabled>Select a service</option>{practiceAreas.map(x => <option key={x.title}>{x.title}</option>)}<option>Other / General Enquiry</option></select></label>
+          <label className="select-field"><span>Service or support required</span><select name="service" value={selectedService} onChange={(e) => setSelectedService(e.target.value)}><option value="" disabled>Select a service</option>{practiceAreas.map(x => <option key={x.title} value={x.title}>{x.title}</option>)}<option value="Other / General Enquiry">Other / General Enquiry</option></select></label>
           <label className="textarea-field"><span>Message</span><textarea name="message" rows={5} placeholder="A brief outline of your requirement (do not include sensitive information)" /></label>
-          <label className={`checkbox ${errors.consent ? "checkbox--error" : ""}`}><input type="checkbox" name="consent" required /><i><Icon name="check" size={14} /></i><span>I consent to Bondre Neve & Associates using my information to respond to this enquiry in accordance with India’s Digital Personal Data Protection Act, 2023 and the <button type="button">Privacy Policy</button>. *</span></label>
+          <label className={`checkbox ${errors.consent ? "checkbox--error" : ""}`}><input type="checkbox" name="consent" required /><i><Icon name="check" size={14} /></i><span>I consent to Bondre Neve & Associates using my information to respond to this enquiry in accordance with India’s Digital Personal Data Protection Act, 2023 and the <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate("privacy"); }}>Privacy Policy</button>. *</span></label>
           {errors.consent && <small className="consent-error">{errors.consent}</small>}
           <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" style={{ display: "none" }} />
           <Button type="submit" loading={status === "submitting"}>{status === "submitting" ? "Sending enquiry" : "Send enquiry"}</Button>
@@ -504,7 +542,7 @@ function Legal({ type }: { type: "privacy" | "terms" | "disclaimer" }) {
     ["Accuracy and availability", "We aim to keep information current but do not represent that all content is complete or applicable to every circumstance. Access may be interrupted for maintenance or technical reasons."],
     ["External links", "Any external resources are provided for convenience. Their content, security and availability are outside our control."],
   ];
-  return <><PageHero eyebrow="Legal information" title={<>{data[0]}</>} text={data[1]} /><section className="section section--white"><div className="container legal-layout"><aside><strong>On this page</strong>{sections.map(([h], i) => <a key={h} href={`#legal-${i}`}>{String(i + 1).padStart(2, "0")} {h}</a>)}</aside><main><div className="legal-meta">Current website version</div>{sections.map(([h, p], i) => <section id={`legal-${i}`} key={h}><h2>{h}</h2><p>{p}</p></section>)}<section><h2>Contact</h2><p>Questions may be directed to {contact.email} or the office address listed in the footer.</p></section></main></div></section></>;
+  return <><PageHero eyebrow="Legal information" title={<>{data[0]}</>} text={data[1]} /><section className="section section--white"><div className="container legal-layout"><aside><strong>On this page</strong>{sections.map(([h], i) => <a key={h} href={`#legal-${i}`} onClick={(e) => { e.preventDefault(); document.getElementById(`legal-${i}`)?.scrollIntoView({ behavior: "smooth" }); }}>{String(i + 1).padStart(2, "0")} {h}</a>)}</aside><main><div className="legal-meta">Current website version</div>{sections.map(([h, p], i) => <section id={`legal-${i}`} key={h}><h2>{h}</h2><p>{p}</p></section>)}<section><h2>Contact</h2><p>Questions may be directed to {contact.email} or the office address listed in the footer ({contact.address}).</p></section></main></div></section></>;
 }
 
 function MotionPage() {
@@ -605,31 +643,46 @@ function MobileBar({ navigate }: { navigate: (r: Route) => void }) {
 }
 
 function App() {
-  const [route, setRoute] = useState<Route>(routeFromHash);
+  const [{ route, serviceSlug }, setRouteState] = useState(parseHash);
+  const [prefillService, setPrefillService] = useState<string | undefined>(undefined);
   const [showDisclaimer, setShowDisclaimer] = useState(() => localStorage.getItem("firm-disclaimer") !== "accepted");
   const [offline, setOffline] = useState(!navigator.onLine);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     const online = () => setOffline(false), off = () => setOffline(true);
-    const onHashChange = () => { setRoute(routeFromHash()); window.scrollTo({ top: 0 }); };
+    const onHashChange = () => { setRouteState(parseHash()); window.scrollTo({ top: 0 }); };
     window.addEventListener("online", online); window.addEventListener("offline", off);
     window.addEventListener("hashchange", onHashChange);
     const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("is-visible"); }), { threshold: .12 });
     document.querySelectorAll(".reveal, .reveal-stagger").forEach(el => observer.observe(el));
     return () => { observer.disconnect(); window.removeEventListener("online", online); window.removeEventListener("offline", off); window.removeEventListener("hashchange", onHashChange); };
-  }, [route]);
+  }, [route, serviceSlug]);
   useEffect(() => {
     const cursor = document.querySelector(".cursor-dot") as HTMLElement;
     const move = (e: MouseEvent) => { if (cursor) { cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`; } };
     window.addEventListener("mousemove", move); return () => window.removeEventListener("mousemove", move);
   }, []);
-  const navigate = (next: Route) => {
-    if (next === route) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    setLoading(true); window.setTimeout(() => { window.location.hash = `/${next}`; setRoute(next); setLoading(false); window.scrollTo({ top: 0 }); }, 280);
+  const navigate: NavigateFn = (next, nextSlug, enquiryService) => {
+    const targetSlug = nextSlug ?? "virtual-cfo";
+    if (next === "contact") {
+      setPrefillService(enquiryService);
+    }
+    if (next === route && (next !== "service" || targetSlug === serviceSlug)) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const nextHash = next === "service" ? `/${next}/${targetSlug}` : `/${next}`;
+    setLoading(true);
+    window.setTimeout(() => {
+      window.location.hash = nextHash;
+      setRouteState({ route: next, serviceSlug: targetSlug });
+      setLoading(false);
+      window.scrollTo({ top: 0 });
+    }, 280);
   };
   const pages: Record<Route, ReactNode> = {
     home: <Home navigate={navigate} />, about: <About navigate={navigate} />, services: <Services navigate={navigate} />,
-    service: <ServiceDetail navigate={navigate} />, industries: <Industries />, contact: <Contact />,
+    service: <ServiceDetail slug={serviceSlug} navigate={navigate} />, industries: <Industries />, contact: <Contact navigate={navigate} prefillService={prefillService} />,
     privacy: <Legal type="privacy" />, terms: <Legal type="terms" />, disclaimer: <Legal type="disclaimer" />,
 
     "404": <StatePage type="404" navigate={navigate} />, "500": <StatePage type="500" navigate={navigate} />,
@@ -638,7 +691,7 @@ function App() {
   return <div className="app">
     <div className="cursor-dot" /><div className={`page-loader ${loading ? "page-loader--active" : ""}`} />
     {offline && <><div className="offline-banner" role="status"><span><b>You’re offline.</b> Some website features may be unavailable.</span><button onClick={() => setOffline(false)} aria-label="Dismiss offline notice"><Icon name="close" size={16} /></button></div><OfflineFallback onHome={() => navigate("home")} /></>}
-    <Header route={route} navigate={navigate} />
+    <Header route={route} serviceSlug={serviceSlug} navigate={navigate} />
     <main className={`page ${loading ? "page--leaving" : ""}`}>{pages[route]}</main>
     {!["404", "500", "maintenance"].includes(route) && <Footer navigate={navigate} />}
     <FloatingActions navigate={navigate} />
