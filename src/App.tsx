@@ -233,20 +233,6 @@ function Footer({ navigate }: { navigate: NavigateFn }) {
   </footer>;
 }
 
-function DisclaimerModal({ onAccept }: { onAccept: () => void }) {
-  return <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
-    <div className="modal-card">
-      <div className="modal-monogram">F</div><span className="eyebrow"><i />Before you continue</span>
-      <h2 id="disclaimer-title">Information & professional notice</h2>
-      <div className="accent-rule" />
-      <p>This website is intended solely to provide general information about Bondre Neve & Associates and its areas of practice. It does not constitute advertising, solicitation, professional advice, or an invitation to create a client relationship.</p>
-      <p>By continuing, you acknowledge that you are visiting this website on your own initiative and will seek specific professional advice before acting on any information presented here.</p>
-      <Button onClick={onAccept}>I understand, continue</Button>
-      <small>Prepared with reference to the ICAI Code of Ethics.</small>
-    </div>
-  </div>;
-}
-
 function ServiceIcon({ number }: { number: string }) {
   const paths: Record<string, ReactNode> = {
     "01": <><path d="M5 19V9" /><path d="M12 19V5" /><path d="M19 19v-7" /><path d="M3 19h18" /></>,
@@ -645,7 +631,6 @@ function MobileBar({ navigate }: { navigate: (r: Route) => void }) {
 function App() {
   const [{ route, serviceSlug }, setRouteState] = useState(parseHash);
   const [prefillService, setPrefillService] = useState<string | undefined>(undefined);
-  const [showDisclaimer, setShowDisclaimer] = useState(() => localStorage.getItem("firm-disclaimer") !== "accepted");
   const [offline, setOffline] = useState(!navigator.onLine);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
@@ -696,7 +681,6 @@ function App() {
     {!["404", "500", "maintenance"].includes(route) && <Footer navigate={navigate} />}
     <FloatingActions navigate={navigate} />
     <MobileBar navigate={navigate} />
-    {showDisclaimer && <DisclaimerModal onAccept={() => { localStorage.setItem("firm-disclaimer", "accepted"); setShowDisclaimer(false) }} />}
   </div>;
 }
 
