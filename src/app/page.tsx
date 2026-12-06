@@ -12,14 +12,14 @@ import { complianceDates, faqs, industries, siteConfig } from "@/data/site";
 export const metadata: Metadata = {
   title: `${siteConfig.name} | Chartered Accountants in Chinchwad, Pune`,
   description:
-    "Bondre Neve & Associates, Chartered Accountants in Chinchwad, Pune, offering taxation, GST representation, statutory and tax audit, compliance, startup setup, and Virtual CFO services.",
+    "Bondre Neve & Associates (BondreNeve — bondreneveassociates.com), Chartered Accountants in Chinchwad, Pune, offering taxation, GST representation, statutory and tax audit, compliance, startup setup, and Virtual CFO services.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: `${siteConfig.name} | Chartered Accountants in Chinchwad, Pune`,
     description:
-      "Bondre Neve & Associates, Chartered Accountants in Chinchwad, Pune, offering taxation, GST representation, statutory and tax audit, compliance, startup setup, and Virtual CFO services.",
+      "Bondre Neve & Associates (BondreNeve — bondreneveassociates.com), Chartered Accountants in Chinchwad, Pune, offering taxation, GST representation, statutory and tax audit, compliance, startup setup, and Virtual CFO services.",
     url: siteConfig.url,
   },
 };

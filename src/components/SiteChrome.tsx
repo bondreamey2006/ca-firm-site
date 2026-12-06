@@ -292,7 +292,7 @@ function Footer() {
 
       <div className="footer__bottom">
         <span>
-          © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+          © {new Date().getFullYear()} {siteConfig.name} (BondreNeve). All rights reserved.
         </span>
         <span>
           <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> ·{" "}
